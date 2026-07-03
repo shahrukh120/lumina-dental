@@ -1,15 +1,24 @@
 import React from 'react';
-import { MessageSquare, MapPin, Clock, ArrowDown } from 'lucide-react';
-import { CLINIC, whatsappLink, mapsDirectionsLink, getClinicStatus } from '../constants/clinic';
+import { MessageSquare, MapPin, ArrowDown } from 'lucide-react';
+import { CLINIC, CLINICS, whatsappLink, mapsDirectionsLink, getClinicsStatus, type ClinicStatus } from '../constants/clinic';
+
+const dotClass = (state: ClinicStatus['state']) =>
+  state === 'open'      ? 'bg-green-500' :
+  state === 'emergency' ? 'bg-amber-500' : 'bg-slate-300';
+
+const noteClass = (state: ClinicStatus['state']) =>
+  state === 'open'      ? 'text-green-700' :
+  state === 'emergency' ? 'text-amber-700' : 'text-slate-500';
 
 const Hero: React.FC = () => {
-  const status = getClinicStatus();
-  const statusDot =
-    status.state === 'open'      ? 'bg-green-500' :
-    status.state === 'emergency' ? 'bg-amber-500' : 'bg-slate-400';
-  const statusText =
-    status.state === 'open'      ? 'text-green-700' :
-    status.state === 'emergency' ? 'text-amber-700' : 'text-slate-600';
+  const { main, baheri, active } = getClinicsStatus();
+  // Directions point at wherever the doctor currently is (main outside hours)
+  const directionsClinic = active ?? 'main';
+
+  const clinicRows = [
+    { clinic: CLINICS.main, status: main },
+    { clinic: CLINICS.baheri, status: baheri },
+  ];
 
   return (
     <section className="relative min-h-screen flex items-center pt-28 pb-16 lg:pt-20 lg:pb-0 overflow-hidden">
@@ -76,19 +85,23 @@ const Hero: React.FC = () => {
             <img src="hero.jpeg" alt="MaxoDent Dental Care Clinic" className="w-full h-full object-cover" />
           </div>
 
-          {/* Clinic info card — live status, hours, WhatsApp & Directions */}
+          {/* Clinic info card — live status for both clinics, WhatsApp & Directions */}
           <div className="max-w-xl rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-[0_10px_40px_-12px_rgba(12,31,74,0.15)] overflow-hidden">
-            <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-100">
-              <span className="relative flex h-2.5 w-2.5">
-                {status.state === 'open' && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-70"></span>
-                )}
-                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${statusDot}`}></span>
-              </span>
-              <span className={`text-sm font-semibold ${statusText}`}>{status.label}</span>
-              <span className="ml-auto hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500">
-                <Clock size={13} /> {CLINIC.hours.weekdayLabel}
-              </span>
+            <div className="divide-y divide-slate-100 border-b border-slate-100">
+              {clinicRows.map(({ clinic, status }) => (
+                <div key={clinic.key} className="flex items-center gap-3 px-5 py-2.5">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    {status.state === 'open' && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-70"></span>
+                    )}
+                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${dotClass(status.state)}`}></span>
+                  </span>
+                  <span className="text-sm font-semibold text-slate-800 truncate">{clinic.name}</span>
+                  <span className={`ml-auto text-xs font-medium whitespace-nowrap ${noteClass(status.state)}`}>
+                    {status.note}
+                  </span>
+                </div>
+              ))}
             </div>
 
             <div className="grid grid-cols-2 divide-x divide-slate-100">
@@ -108,7 +121,7 @@ const Hero: React.FC = () => {
               </a>
 
               <a
-                href={mapsDirectionsLink()}
+                href={mapsDirectionsLink(directionsClinic)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2.5 px-4 py-4 text-sm font-semibold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50/40 transition-colors group"
@@ -118,7 +131,7 @@ const Hero: React.FC = () => {
                 </span>
                 <span className="flex flex-col items-start leading-tight">
                   <span>Directions</span>
-                  <span className="text-[11px] font-normal text-slate-500">Ballia, UP</span>
+                  <span className="text-[11px] font-normal text-slate-500 truncate max-w-[9rem]">{CLINICS[directionsClinic].name}</span>
                 </span>
               </a>
             </div>
