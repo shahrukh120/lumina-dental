@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { sendMessageToGemini } from '../services/geminiService';
+import { useBackClose } from '../utils/backButton';
 
 // Markdown renderer is fairly heavy — only download it once the chat is opened.
 const ReactMarkdown = lazy(() => import('react-markdown'));
@@ -12,6 +13,7 @@ interface Message {
 const SmileAssistant: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  useBackClose(isOpen, () => setIsOpen(false));
   useEffect(() => { if (isOpen) setHasOpened(true); }, [isOpen]);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', text: "Hello! I'm Dr. Md suleman's virtual consultant. How can I help you with your smile today?" }

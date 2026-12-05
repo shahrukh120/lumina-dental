@@ -14,6 +14,7 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import Reveal from './components/Reveal';
 import MobileActionBar from './components/MobileActionBar';
+import OfflineBanner from './components/OfflineBanner';
 
 // Code-split: these routes are rarely visited, so patients on the landing
 // page never download them.
@@ -169,9 +170,12 @@ const App: React.FC = () => {
 
           </Routes>
           </Suspense>
+
+          {/* Inside the z-10 layer so popups (z-100) always cover it */}
+          <ScrollToTop />
         </div>
 
-        <ScrollToTop />
+        <OfflineBanner />
       </div>
     </BrowserRouter>
   );

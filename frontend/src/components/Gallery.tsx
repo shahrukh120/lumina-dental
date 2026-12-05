@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Maximize2 } from 'lucide-react';
 import API_BASE_URL from '../config';
 import { optimizeImage } from '../utils/image';
+import { useBackClose } from '../utils/backButton';
 
 const categories = ['All', 'Clinic', 'Patients', 'Treatments', 'Working', 'Technology'];
 
@@ -20,6 +21,9 @@ const Gallery: React.FC = () => {
   
   // 2. Controls the "Single Image" Lightbox
   const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+  // Android back: close the lightbox first, then the full-screen gallery
+  useBackClose(isExpanded, () => setIsExpanded(false));
+  useBackClose(!!selectedImage, () => setSelectedImage(null));
   
   const [items, setItems] = useState<GalleryItem[]>([]);
 

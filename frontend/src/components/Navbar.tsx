@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Phone, ShieldCheck, LayoutDashboard, ChevronRight } from 'lucide-react';
 import AdminLogin from './AdminLogin';
 import { isAdminSessionValid } from '../utils/adminSession';
+import { useBackClose, isNativeApp } from '../utils/backButton';
 
 interface NavbarProps {
   isScrolled: boolean;
@@ -12,7 +13,11 @@ const NAV_ITEMS = ['About', 'Services', 'Gallery', 'Testimonials', 'Contact'];
 const Navbar: React.FC<NavbarProps> = ({ isScrolled }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  useBackClose(isMenuOpen, () => setIsMenuOpen(false));
+  useBackClose(isLoginOpen, () => setIsLoginOpen(false));
   const signedIn = isAdminSessionValid();
+  // The patient app (Android) has no admin entry — staff use maxodent.co.in/admin
+  const showAdmin = !isNativeApp;
 
   // Signed-in admins go straight to the dashboard; everyone else sees the login card.
   const handleAdmin = () => {
@@ -70,14 +75,14 @@ const Navbar: React.FC<NavbarProps> = ({ isScrolled }) => {
             +91 87917 85177
           </a>
 
-          <button
+          {showAdmin && <button
             onClick={handleAdmin}
             title={signedIn ? 'Open admin dashboard' : 'Admin login'}
             className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-white/80 backdrop-blur-sm px-3.5 py-2 text-[0.85rem] font-semibold text-indigo-800 hover:border-indigo-400 hover:bg-indigo-50 transition-colors whitespace-nowrap shadow-sm"
           >
             <AdminIcon size={15} className="text-gold-500" />
             {adminLabel}
-          </button>
+          </button>}
 
           <a
             href="#contact"
@@ -137,7 +142,7 @@ const Navbar: React.FC<NavbarProps> = ({ isScrolled }) => {
           </div>
 
           {/* Admin entry — clearly separated from patient actions */}
-          <button
+          {showAdmin && <button
             onClick={handleAdmin}
             className="mt-5 flex items-center gap-3 rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-3.5 text-left hover:bg-indigo-100 transition-colors"
           >
@@ -153,7 +158,7 @@ const Navbar: React.FC<NavbarProps> = ({ isScrolled }) => {
               </span>
             </span>
             <ChevronRight size={18} className="text-indigo-400" />
-          </button>
+          </button>}
         </div>
       )}
 

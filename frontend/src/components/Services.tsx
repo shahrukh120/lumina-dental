@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight, Phone, X } from 'lucide-react';
 import API_BASE_URL from '../config'
 import { optimizeImage } from '../utils/image';
+import { useBackClose } from '../utils/backButton';
 
 // Shape of data coming from MongoDB
 interface Service {
@@ -15,6 +16,7 @@ interface Service {
 const Services: React.FC = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [active, setActive] = useState<Service | null>(null);
+  useBackClose(!!active, () => setActive(null));
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Lock body scroll while the detail modal is open
@@ -86,7 +88,7 @@ const Services: React.FC = () => {
         ) : (
           <div
             ref={scrollRef}
-            className="flex overflow-x-auto gap-5 lg:gap-6 pb-10 snap-x snap-mandatory -mx-5 px-5 sm:-mx-6 sm:px-6"
+            className="flex overflow-x-auto gap-5 lg:gap-6 pb-10 snap-x snap-mandatory -mx-5 px-5 sm:-mx-6 sm:px-6 scroll-px-5 sm:scroll-px-6"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {services.map((service) => (

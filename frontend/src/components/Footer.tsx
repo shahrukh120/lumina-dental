@@ -3,6 +3,7 @@ import { Instagram, Linkedin, Facebook, Twitter } from 'lucide-react';
 import { CLINIC, whatsappLink, mapsDirectionsLink } from '../constants/clinic';
 import AdminLogin from './AdminLogin';
 import { isAdminSessionValid } from '../utils/adminSession';
+import { isNativeApp } from '../utils/backButton';
 
 const Footer: React.FC = () => {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -140,12 +141,14 @@ const Footer: React.FC = () => {
             <a href="/ethics" className="hover:text-slate-300 transition-colors">Clinical Ethics</a>
             <a href="/terms" className="hover:text-slate-300 transition-colors">Terms of Care</a>
             <a href="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</a>
-            <button
-              onClick={() => (isAdminSessionValid() ? (window.location.href = '/admin-dashboard') : setIsLoginOpen(true))}
-              className="hover:text-slate-300 transition-colors"
-            >
-              {isAdminSessionValid() ? 'Admin Dashboard' : 'Staff Login'}
-            </button>
+            {!isNativeApp && (
+              <button
+                onClick={() => (isAdminSessionValid() ? (window.location.href = '/admin-dashboard') : setIsLoginOpen(true))}
+                className="hover:text-slate-300 transition-colors"
+              >
+                {isAdminSessionValid() ? 'Admin Dashboard' : 'Staff Login'}
+              </button>
+            )}
           </div>
         </div>
       </div>

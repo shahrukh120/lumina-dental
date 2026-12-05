@@ -3,6 +3,7 @@ import { Star, Plus, X, ChevronLeft, ChevronRight, Quote, Loader2 } from 'lucide
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../config';
 import { optimizeImage } from '../utils/image';
+import { useBackClose } from '../utils/backButton';
 
 interface Testimonial {
   name: string;
@@ -61,6 +62,7 @@ const Testimonials: React.FC = () => {
   const [totalReviews, setTotalReviews] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  useBackClose(isModalOpen, () => setIsModalOpen(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [newReview, setNewReview] = useState({ name: '', role: '', content: '', stars: 5, image: '' });
