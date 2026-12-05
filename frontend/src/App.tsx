@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -11,13 +11,23 @@ import Gallery from './components/Gallery';
 import Contact from './components/Contact';
 import SmileAssistant from './components/SmileAssistant';
 import Footer from './components/Footer';
-import AdminDashboard from './components/AdminDashboard';
 import ScrollToTop from './components/ScrollToTop';
-import ClinicalEthics from './components/ClinicalEthics';
-import TermsOfCare from './components/TermsOfCare';
-import PrivacyPolicy from './components/PrivacyPolicy';
 import Reveal from './components/Reveal';
 import MobileActionBar from './components/MobileActionBar';
+
+// Code-split: these routes are rarely visited, so patients on the landing
+// page never download them.
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const AdminEntry = lazy(() => import('./components/AdminEntry'));
+const ClinicalEthics = lazy(() => import('./components/ClinicalEthics'));
+const TermsOfCare = lazy(() => import('./components/TermsOfCare'));
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
+
+const PageLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading">
+    <span className="w-9 h-9 rounded-full border-[3px] border-indigo-200 border-t-indigo-700 animate-spin" />
+  </div>
+);
 
 const LandingPage: React.FC<{ isScrolled: boolean }> = ({ isScrolled }) => (
   <>
@@ -123,11 +133,13 @@ const App: React.FC = () => {
         </div>
 
         <div className="relative z-10">
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Main Landing Page */}
             <Route path="/" element={<LandingPage isScrolled={isScrolled} />} />
-            
-            {/* Admin Dashboard */}
+
+            {/* Admin: bookmarkable login (/admin) + dashboard */}
+            <Route path="/admin" element={<AdminEntry />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
 
             {/* Policy Pages (Wrapped with Navbar & Footer for navigation) */}
@@ -156,6 +168,7 @@ const App: React.FC = () => {
             } />
 
           </Routes>
+          </Suspense>
         </div>
 
         <ScrollToTop />

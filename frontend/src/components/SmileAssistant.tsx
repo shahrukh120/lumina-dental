@@ -1,6 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
-import ReactMarkdown from 'react-markdown'; // 1. Import this
-import { sendMessageToGemini } from '../services/geminiService'; 
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { sendMessageToGemini } from '../services/geminiService';
+
+// Markdown renderer is fairly heavy — only download it once the chat is opened.
+const ReactMarkdown = lazy(() => import('react-markdown'));
 
 interface Message {
   role: 'user' | 'model';
@@ -9,6 +11,8 @@ interface Message {
 
 const SmileAssistant: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
+  useEffect(() => { if (isOpen) setHasOpened(true); }, [isOpen]);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', text: "Hello! I'm Dr. Md suleman's virtual consultant. How can I help you with your smile today?" }
   ]);
@@ -92,14 +96,14 @@ const SmileAssistant: React.FC = () => {
         </div>
 
         <div ref={scrollRef} className="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50">
-          {messages.map((msg, i) => (
+          {hasOpened && messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] p-4 rounded-2xl text-sm ${
                 msg.role === 'user' 
                   ? 'bg-indigo-700 text-white rounded-tr-none' 
                   : 'bg-white text-slate-700 shadow-sm rounded-tl-none border border-slate-200'
               }`}>
-                {/* 2. REPLACED TEXT WITH REACT MARKDOWN COMPONENT */}
+                <Suspense fallback={<p className="whitespace-pre-line">{msg.text}</p>}>
                 <ReactMarkdown
                   components={{
                     p: ({node, ...props}) => <p className={`mb-2 last:mb-0 ${msg.role === 'user' ? 'text-white' : 'text-slate-700'}`} {...props} />,
@@ -112,6 +116,7 @@ const SmileAssistant: React.FC = () => {
                 >
                   {msg.text}
                 </ReactMarkdown>
+                </Suspense>
               </div>
             </div>
           ))}

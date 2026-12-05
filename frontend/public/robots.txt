@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin-dashboard
 
 Sitemap: https://www.maxodent.co.in/sitemap.xml

@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight, Phone, X } from 'lucide-react';
 import API_BASE_URL from '../config'
+import { optimizeImage } from '../utils/image';
 
 // Shape of data coming from MongoDB
 interface Service {
@@ -94,7 +95,7 @@ const Services: React.FC = () => {
                 className="min-w-[82%] sm:min-w-[calc(50%-0.75rem)] lg:min-w-[calc(25%-1.125rem)] snap-start group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-[0_24px_50px_-20px_rgba(12,31,74,0.25)] transition-all duration-500 hover:-translate-y-1.5 border border-slate-200/70 flex flex-col"
               >
                 <div className="h-44 overflow-hidden relative">
-                  <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <img src={optimizeImage(service.image, 640)} alt={service.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                 </div>
                 <div className="p-6 lg:p-7 flex flex-col flex-1">
                   <h3 className="serif text-xl text-slate-900 mb-3 capitalize">{service.title}</h3>
@@ -158,7 +159,7 @@ const Services: React.FC = () => {
             </button>
 
             <div className="h-52 sm:h-72 shrink-0 overflow-hidden">
-              <img src={active.image} alt={active.title} className="w-full h-full object-cover" />
+              <img src={optimizeImage(active.image, 1200)} alt={active.title} decoding="async" className="w-full h-full object-cover" />
             </div>
 
             <div className="p-6 sm:p-8 overflow-y-auto">

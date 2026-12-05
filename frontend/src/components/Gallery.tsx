@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Maximize2 } from 'lucide-react';
 import API_BASE_URL from '../config';
+import { optimizeImage } from '../utils/image';
 
 const categories = ['All', 'Clinic', 'Patients', 'Treatments', 'Working', 'Technology'];
 
@@ -87,8 +88,10 @@ const Gallery: React.FC = () => {
                 className="group relative rounded-2xl overflow-hidden aspect-square cursor-pointer border border-slate-200/70 shadow-sm"
               >
                 <img
-                  src={item.image}
+                  src={optimizeImage(item.image, 700)}
                   alt={item.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 sm:p-8">
@@ -136,7 +139,7 @@ const Gallery: React.FC = () => {
                     onClick={() => setSelectedImage(item)} // Clicking here opens Lightbox
                     className="rounded-3xl overflow-hidden aspect-square shadow-md border border-slate-100 cursor-pointer hover:shadow-xl transition-all hover:-translate-y-1 group relative"
                   >
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={optimizeImage(item.image, 600)} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     
                     {/* Hover Overlay for Title */}
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -166,9 +169,10 @@ const Gallery: React.FC = () => {
               className="relative max-w-6xl max-h-[90vh] flex flex-col items-center" 
               onClick={(e) => e.stopPropagation()}
             >
-              <img 
-                src={selectedImage.image} 
-                alt={selectedImage.title} 
+              <img
+                src={optimizeImage(selectedImage.image, 1600)}
+                alt={selectedImage.title}
+                decoding="async"
                 className="max-h-[80vh] w-auto object-contain rounded-lg shadow-2xl" 
               />
               <div className="mt-6 text-center">

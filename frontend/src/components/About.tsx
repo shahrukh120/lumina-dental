@@ -16,11 +16,18 @@ const About: React.FC = () => {
           {/* Portrait */}
           <div className="relative max-w-md mx-auto lg:max-w-none w-full">
             <div className="relative z-10 bg-white rounded-3xl overflow-hidden aspect-[4/5] shadow-[0_30px_60px_-20px_rgba(12,31,74,0.25)] border border-slate-200">
-              <img
-                src="/profile_pic.jpeg"
-                alt="Dr. Md S T Khan"
-                className="w-full h-full object-cover object-top"
-              />
+              <picture className="block w-full h-full">
+                <source srcSet="/profile_pic.webp" type="image/webp" />
+                <img
+                  src="/profile_pic.jpeg"
+                  alt="Dr. Md S T Khan"
+                  width={900}
+                  height={675}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top"
+                />
+              </picture>
               <div className="absolute inset-0 ring-1 ring-inset ring-slate-900/10 rounded-3xl"></div>
             </div>
 

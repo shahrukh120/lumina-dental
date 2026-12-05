@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, LogOut, ArrowLeft, X, Upload, LayoutGrid, Stethoscope, Loader2, Pencil, Sparkles, Star, MessagesSquare } from 'lucide-react';
 import API_BASE_URL from '../config';
+import { optimizeImage } from '../utils/image';
+import { isAdminSessionValid, clearAdminSession } from '../utils/adminSession';
 
 interface Item {
   _id: string;
@@ -39,12 +41,12 @@ const AdminDashboard: React.FC = () => {
   const [category, setCategory] = useState('Clinic');
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  // Guard: block the dashboard unless a valid admin token is present.
-  // Without this, anyone could open /admin-dashboard directly.
+  // Guard: block the dashboard unless a valid, unexpired admin token is
+  // present. Expired/missing sessions go to the /admin login page.
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    if (!token) {
-      window.location.replace('/');
+    if (!isAdminSessionValid()) {
+      clearAdminSession();
+      window.location.replace('/admin');
     }
   }, []);
 
@@ -187,7 +189,7 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('adminToken');
+    clearAdminSession();
     window.location.href = '/';
   };
 
@@ -307,7 +309,7 @@ const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="h-48 rounded-[2rem] overflow-hidden mb-4 relative">
-                <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                <img src={optimizeImage(item.image, 600)} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 {item.category && (
                   <span className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-lg uppercase tracking-wider">
                     {item.category}

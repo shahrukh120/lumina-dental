@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Star, Plus, X, ChevronLeft, ChevronRight, Quote, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../config';
+import { optimizeImage } from '../utils/image';
 
 interface Testimonial {
   name: string;
@@ -41,8 +42,10 @@ const initialsOf = (name: string) =>
 const Avatar: React.FC<{ t: Testimonial }> = ({ t }) =>
   t.image ? (
     <img
-      src={t.image}
+      src={optimizeImage(t.image, 112)}
       alt={t.name}
+      loading="lazy"
+      decoding="async"
       className="w-14 h-14 rounded-full border-2 border-gold-400/40 object-cover"
     />
   ) : (

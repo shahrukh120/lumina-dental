@@ -31,11 +31,17 @@ const Hero: React.FC = () => {
       <div className="absolute top-0 right-0 w-[45%] h-full hidden lg:block z-10">
         <div className="absolute inset-0 bg-linear-to-r from-[#faf8f4] via-[#faf8f4]/40 to-transparent z-10" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-[#faf8f4] to-transparent z-10" />
-        <img
-          src="hero.jpeg"
-          alt="MaxoDent Dental Care Clinic"
-          className="w-full h-full object-cover"
-        />
+        <picture className="block w-full h-full">
+          <source srcSet="/hero.webp" type="image/webp" />
+          <img
+            src="/hero.jpeg"
+            alt="MaxoDent Dental Care Clinic"
+            width={960}
+            height={1280}
+            fetchPriority="high"
+            className="w-full h-full object-cover"
+          />
+        </picture>
       </div>
 
       <div className="max-w-7xl mx-auto px-5 sm:px-6 w-full relative z-20">
@@ -82,7 +88,10 @@ const Hero: React.FC = () => {
 
           {/* Mobile hero image */}
           <div className="lg:hidden mb-8 rounded-2xl overflow-hidden shadow-[0_18px_40px_-18px_rgba(12,31,74,0.35)] border border-slate-200/70 aspect-[16/10]">
-            <img src="hero.jpeg" alt="MaxoDent Dental Care Clinic" className="w-full h-full object-cover" />
+            <picture className="block w-full h-full">
+              <source srcSet="/hero.webp" type="image/webp" />
+              <img src="/hero.jpeg" alt="MaxoDent Dental Care Clinic" width={960} height={1280} fetchPriority="high" className="w-full h-full object-cover" />
+            </picture>
           </div>
 
           {/* Clinic info card — live status for both clinics, WhatsApp & Directions */}
