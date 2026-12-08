@@ -24,6 +24,7 @@ const AdminEntry = lazy(() => import('./components/AdminEntry'));
 const ClinicalEthics = lazy(() => import('./components/ClinicalEthics'));
 const TermsOfCare = lazy(() => import('./components/TermsOfCare'));
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
+const DeleteData = lazy(() => import('./components/DeleteData'));
 
 const PageLoader: React.FC = () => (
   <div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading">
@@ -169,6 +170,15 @@ const App: React.FC = () => {
               <>
                 <Navbar isScrolled={true} />
                 <PrivacyPolicy />
+                <Footer />
+              </>
+            } />
+
+            {/* Data deletion requests (linked from Google Play Data safety) */}
+            <Route path="/delete-data" element={
+              <>
+                <Navbar isScrolled={true} />
+                <DeleteData />
                 <Footer />
               </>
             } />

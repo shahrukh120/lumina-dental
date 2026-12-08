@@ -86,7 +86,8 @@ const PrivacyPolicy: React.FC = () => {
           <p>
             You can ask us at any time to remove a review you submitted, or to access or correct your information,
             by emailing or calling us (details below). We will remove reviews promptly. Clinical records are kept for
-            as long as the law requires.
+            as long as the law requires. Step-by-step instructions:{' '}
+            <a href="/delete-data" className="text-indigo-700 underline">Request deletion of your data</a>.
           </p>
 
           <H>Children</H>
