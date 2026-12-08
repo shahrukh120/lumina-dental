@@ -152,7 +152,9 @@ const Testimonials: React.FC = () => {
     <section id="testimonials" className="py-20 lg:py-28 bg-indigo-900 text-white overflow-hidden relative scroll-mt-20">
       {/* Gold hairline + soft glow */}
       <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-gold-400/60 to-transparent"></div>
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[36rem] h-[36rem] rounded-full bg-indigo-700/25 blur-3xl pointer-events-none"></div>
+      {/* Soft glow via radial gradient (same look as a blurred circle, but no costly
+          blur filter — that caused rendering glitches on phones / in the app). */}
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(21,58,133,0.35),transparent)] pointer-events-none"></div>
 
       <div className="max-w-5xl mx-auto px-5 sm:px-6 relative z-10">
 
@@ -189,7 +191,10 @@ const Testimonials: React.FC = () => {
               transition={{ duration: 0.4 }}
               className="w-full"
             >
-              <div className="bg-white/[0.06] backdrop-blur-md border border-white/10 p-8 md:p-12 rounded-3xl relative text-center">
+              {/* No backdrop-blur here: the card sits on a flat navy background (blur adds
+                  nothing) and, combined with the slide animation, it caused tile-rendering
+                  glitches inside the Android app's WebView. */}
+              <div className="bg-white/[0.06] border border-white/10 p-8 md:p-12 rounded-3xl relative text-center">
                 <Quote size={36} className="absolute top-6 left-6 text-gold-400/25" aria-hidden="true" />
                 <div className="flex justify-center gap-1 mb-6">
                   {[...Array(current.stars)].map((_, i) => (

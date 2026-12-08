@@ -35,7 +35,7 @@ const Navbar: React.FC<NavbarProps> = ({ isScrolled }) => {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       isScrolled || isMenuOpen
-        ? 'bg-white/90 backdrop-blur-xl shadow-[0_1px_0_0_rgba(15,23,42,0.06),0_8px_30px_-12px_rgba(12,31,74,0.12)] py-3'
+        ? `${isNativeApp ? 'bg-white' : 'bg-white/90 backdrop-blur-xl'} shadow-[0_1px_0_0_rgba(15,23,42,0.06),0_8px_30px_-12px_rgba(12,31,74,0.12)] py-3`
         : 'bg-transparent py-5'
     }`}>
       <div className="max-w-7xl mx-auto px-5 sm:px-6 flex justify-between items-center gap-4">

@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { sendMessageToGemini } from '../services/geminiService';
 import { useBackClose } from '../utils/backButton';
+import { Flag } from 'lucide-react';
+import API_BASE_URL from '../config';
 
 // Markdown renderer is fairly heavy — only download it once the chat is opened.
 const ReactMarkdown = lazy(() => import('react-markdown'));
@@ -14,6 +16,9 @@ const SmileAssistant: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   useBackClose(isOpen, () => setIsOpen(false));
+
+  // Report state per message index
+  const [reported, setReported] = useState<Record<number, 'sending' | 'done' | 'error'>>({});
   useEffect(() => { if (isOpen) setHasOpened(true); }, [isOpen]);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', text: "Hello! I'm Dr. Md suleman's virtual consultant. How can I help you with your smile today?" }
@@ -27,6 +32,23 @@ const SmileAssistant: React.FC = () => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  // Send an AI reply (and the question that prompted it) to the clinic for review.
+  const reportReply = async (i: number) => {
+    if (reported[i] === 'sending' || reported[i] === 'done') return;
+    setReported((r) => ({ ...r, [i]: 'sending' }));
+    const question = messages.slice(0, i).reverse().find((m) => m.role === 'user')?.text || '';
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/ai/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reply: messages[i].text, question }),
+      });
+      setReported((r) => ({ ...r, [i]: res.ok ? 'done' : 'error' }));
+    } catch {
+      setReported((r) => ({ ...r, [i]: 'error' }));
+    }
+  };
 
  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +121,7 @@ const SmileAssistant: React.FC = () => {
 
         <div ref={scrollRef} className="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50">
           {hasOpened && messages.map((msg, i) => (
-            <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
               <div className={`max-w-[85%] p-4 rounded-2xl text-sm ${
                 msg.role === 'user' 
                   ? 'bg-indigo-700 text-white rounded-tr-none' 
@@ -120,6 +142,24 @@ const SmileAssistant: React.FC = () => {
                 </ReactMarkdown>
                 </Suspense>
               </div>
+              {/* In-app reporting of AI replies (required by Google Play's AI content policy) */}
+              {msg.role === 'model' && i > 0 && (
+                <button
+                  type="button"
+                  onClick={() => reportReply(i)}
+                  disabled={reported[i] === 'sending' || reported[i] === 'done'}
+                  className="mt-1 ml-1 inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-red-600 disabled:hover:text-slate-400 transition-colors"
+                >
+                  <Flag size={11} />
+                  {reported[i] === 'done'
+                    ? 'Reported — thank you'
+                    : reported[i] === 'sending'
+                      ? 'Reporting…'
+                      : reported[i] === 'error'
+                        ? "Couldn't report — tap to retry"
+                        : 'Report this reply'}
+                </button>
+              )}
             </div>
           ))}
           
@@ -152,6 +192,9 @@ const SmileAssistant: React.FC = () => {
             </svg>
           </button>
         </form>
+        <p className="px-4 pb-3 bg-white text-[10.5px] leading-snug text-slate-400 text-center">
+          AI replies are general information, not medical advice. For diagnosis or treatment, please consult Dr. Khan.
+        </p>
       </div>
     </>
   );

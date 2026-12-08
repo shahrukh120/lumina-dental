@@ -54,3 +54,14 @@ h1, h2, h3 {
     @apply font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] text-slate-900;
   }
 }
+
+/* Android app only (class added by src/native.ts): Chromium WebView can leave
+   stale or unpainted areas when backdrop-filter is used on fixed bars while the
+   page scrolls/animates. The bars are ~90% opaque, so they look the same
+   without the blur — and the app scrolls more smoothly on budget phones. */
+.native-app *,
+.native-app *::before,
+.native-app *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

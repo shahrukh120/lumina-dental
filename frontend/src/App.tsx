@@ -15,6 +15,7 @@ import ScrollToTop from './components/ScrollToTop';
 import Reveal from './components/Reveal';
 import MobileActionBar from './components/MobileActionBar';
 import OfflineBanner from './components/OfflineBanner';
+import { isNativeApp } from './utils/backButton';
 
 // Code-split: these routes are rarely visited, so patients on the landing
 // page never download them.
@@ -127,11 +128,15 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <div className="relative min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
-        {/* Global Background Visuals */}
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-200/20 blur-[120px] animate-pulse-slow"></div>
-          <div className="absolute bottom-[20%] right-[-5%] w-[30%] h-[30%] rounded-full bg-slate-200/30 blur-[100px] animate-float"></div>
-        </div>
+        {/* Global Background Visuals — desktop website only. These huge, constantly
+            animating blurs are very expensive to render on phones (jank, battery drain,
+            and unpainted areas in the Android app's WebView), and are barely visible. */}
+        {!isNativeApp && (
+          <div className="hidden lg:block fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-200/20 blur-[120px] animate-pulse-slow motion-reduce:animate-none"></div>
+            <div className="absolute bottom-[20%] right-[-5%] w-[30%] h-[30%] rounded-full bg-slate-200/30 blur-[100px] animate-float motion-reduce:animate-none"></div>
+          </div>
+        )}
 
         <div className="relative z-10">
           <Suspense fallback={<PageLoader />}>

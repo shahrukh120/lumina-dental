@@ -11,17 +11,31 @@ const OfflineBanner: React.FC = () => {
 
   useEffect(() => {
     let hideTimer: number | undefined;
+    let offlineTimer: number | undefined;
     let wasOffline = false;
 
     const apply = (connected: boolean) => {
       window.clearTimeout(hideTimer);
       if (!connected) {
-        wasOffline = true;
-        setState('offline');
-      } else if (wasOffline) {
-        wasOffline = false;
-        setState('restored');
-        hideTimer = window.setTimeout(() => setState(null), 8000);
+        // Ignore brief blips (e.g. Wi-Fi handover, app start-up): only
+        // announce "offline" if the connection stays down for 1.5s.
+        if (offlineTimer === undefined) {
+          offlineTimer = window.setTimeout(() => {
+            offlineTimer = undefined;
+            wasOffline = true;
+            setState('offline');
+          }, 1500);
+        }
+      } else {
+        if (offlineTimer !== undefined) {
+          window.clearTimeout(offlineTimer);
+          offlineTimer = undefined;
+        }
+        if (wasOffline) {
+          wasOffline = false;
+          setState('restored');
+          hideTimer = window.setTimeout(() => setState(null), 8000);
+        }
       }
     };
 
@@ -30,6 +44,7 @@ const OfflineBanner: React.FC = () => {
 
     return () => {
       window.clearTimeout(hideTimer);
+      window.clearTimeout(offlineTimer);
       listener.then((l) => l.remove());
     };
   }, []);

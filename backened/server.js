@@ -331,4 +331,45 @@ app.delete('/api/reviews/:id', requireAdmin, async (req, res) => {
   res.json({ success: true });
 });
 
+// --- AI CHAT REPORTS ---
+// Google Play's AI-generated content policy requires an in-app way for users
+// to flag offensive/inaccurate AI replies to the developer. Reports are stored
+// here (capped) for the admin to review.
+const MAX_STORED_AI_REPORTS = 200;
+const aiReportSchema = new mongoose.Schema({
+  reply: { type: String, required: true, maxlength: 4000 },
+  question: { type: String, default: '', maxlength: 1000 },
+  createdAt: { type: Date, default: Date.now },
+});
+const AiReport = mongoose.model('AiReport', aiReportSchema);
+
+app.post('/api/ai/report', async (req, res) => {
+  try {
+    const reply = String(req.body?.reply || '').trim().slice(0, 4000);
+    const question = String(req.body?.question || '').trim().slice(0, 1000);
+    if (!reply) return res.status(400).json({ error: 'Nothing to report.' });
+
+    await AiReport.create({ reply, question });
+
+    // Keep only the newest reports so the collection can't grow unbounded.
+    const excess = await AiReport.find().sort({ createdAt: -1 }).skip(MAX_STORED_AI_REPORTS).select('_id');
+    if (excess.length) await AiReport.deleteMany({ _id: { $in: excess.map(d => d._id) } });
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('AI report error:', err);
+    res.status(500).json({ error: 'Could not save the report.' });
+  }
+});
+
+app.get('/api/ai/reports', requireAdmin, async (req, res) => {
+  const reports = await AiReport.find().sort({ createdAt: -1 }).limit(MAX_STORED_AI_REPORTS);
+  res.json(reports);
+});
+
+app.delete('/api/ai/reports/:id', requireAdmin, async (req, res) => {
+  await AiReport.findByIdAndDelete(req.params.id);
+  res.json({ success: true });
+});
+
 app.listen(3001, () => console.log("✅ Server running on port 3001"));

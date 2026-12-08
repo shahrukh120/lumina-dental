@@ -120,7 +120,7 @@ const Services: React.FC = () => {
         {/* Emergency banner */}
         <div className="mt-10 lg:mt-12 bg-indigo-900 rounded-3xl p-8 sm:p-10 lg:p-14 text-white relative overflow-hidden shadow-[0_30px_60px_-20px_rgba(12,31,74,0.4)]">
           <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-gold-400/70 to-transparent"></div>
-          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-700/30 blur-3xl pointer-events-none"></div>
+          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[radial-gradient(closest-side,rgba(21,58,133,0.4),transparent)] pointer-events-none"></div>
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 lg:gap-10">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-2 text-gold-300 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">

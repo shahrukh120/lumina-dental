@@ -1,11 +1,12 @@
 import React from 'react';
 import { Phone, MessageSquare, CalendarCheck } from 'lucide-react';
 import { CLINIC, whatsappLink } from '../constants/clinic';
+import { isNativeApp } from '../utils/backButton';
 
 // Sticky bottom action bar — mobile only. Call / WhatsApp / Book, always one tap away.
 const MobileActionBar: React.FC = () => {
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white/95 backdrop-blur-xl border-t border-slate-200 shadow-[0_-8px_30px_-12px_rgba(12,31,74,0.25)] pb-[env(safe-area-inset-bottom)]">
+    <div className={`md:hidden fixed bottom-0 left-0 right-0 z-[70] ${isNativeApp ? 'bg-white' : 'bg-white/95 backdrop-blur-xl'} border-t border-slate-200 shadow-[0_-8px_30px_-12px_rgba(12,31,74,0.25)] pb-[env(safe-area-inset-bottom)]`}>
       <div className="grid grid-cols-3 divide-x divide-slate-100">
         <a
           href="tel:+918791785177"

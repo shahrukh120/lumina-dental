@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { isNativeApp } from '../utils/backButton';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -18,7 +19,10 @@ const Reveal: React.FC<RevealProps> = ({
 }) => {
   const reduce = useReducedMotion();
 
-  if (reduce) return <div className={className}>{children}</div>;
+  // No scroll-reveal animation for reduced-motion users or inside the Android
+  // app: in WebView, sections fading in after a jump (e.g. from the menu)
+  // could leave stale, unpainted areas, and it's costly on budget phones.
+  if (reduce || isNativeApp) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
